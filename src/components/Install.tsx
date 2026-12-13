@@ -4,7 +4,7 @@ interface Tab {
   id: string
   label: string
   sublabel: string
-  command: string
+  commands: string[]
   note: string
 }
 
@@ -12,23 +12,46 @@ const tabs: Tab[] = [
   {
     id: "claude-code",
     label: "Claude Code",
-    sublabel: "受管理的只读插件",
-    command: "claude plugins install mattpocock-skills",
-    note: "位于 Claude Code 官方市场，无需先添加任何东西，更新自动送达。你是在订阅，而不是复刻。",
+    sublabel: "自动更新的插件",
+    commands: ["claude plugin install mattpocock-skills@claude-plugins-official"],
+    note: "默认自动更新。你是在订阅，而不是复刻。",
   },
   {
     id: "codex",
-    label: "Codex 及其他 agent",
-    sublabel: "可选择安装的技能",
-    command: "npx skills@latest add mattpocock/skills",
-    note: "选择你想要的技能和编码 agent。务必把 setup-matt-pocock-skills 包含在内。",
+    label: "Codex",
+    sublabel: "自动更新的插件",
+    commands: [
+      "codex plugin marketplace add mattpocock/skills",
+      "codex plugin add mattpocock-skills@mattpocock",
+    ],
+    note: "启动时自动更新。",
   },
   {
-    id: "tinkerer",
-    label: "给折腾党",
-    sublabel: "可编辑 · 据为己有",
-    command: "npx skills@latest add mattpocock/skills",
-    note: "技能作为你拥有且可编辑的普通文件写入仓库。想取用最新改动时，运行 npx skills update。",
+    id: "copilot",
+    label: "GitHub Copilot",
+    sublabel: "CLI 与 VS Code · 自动更新",
+    commands: [
+      "copilot plugin marketplace add mattpocock/skills",
+      "copilot plugin install mattpocock-skills@mattpocock",
+    ],
+    note: "之后一次性地在 ~/.copilot/settings.json 里加上 extraKnownMarketplaces（见 README）即可自动更新。VS Code 里运行 Chat: Install Plugin From Source 并填入仓库地址，每天更新一次。",
+  },
+  {
+    id: "gemini",
+    label: "Gemini CLI",
+    sublabel: "手动更新",
+    commands: [
+      "gemini skills install https://github.com/mattpocock/skills.git --path skills/engineering",
+      "gemini skills install https://github.com/mattpocock/skills.git --path skills/productivity",
+    ],
+    note: "重新运行这两条命令即可更新。",
+  },
+  {
+    id: "other",
+    label: "其他 agent / 可编辑文件",
+    sublabel: "手动更新 · 据为己有",
+    commands: ["npx skills@latest add mattpocock/skills -a <agent>"],
+    note: "省略 -a 则由你选择安装到哪些 agent（cursor、opencode、devin、windsurf、amp、pi）。务必包含 setup-matt-pocock-skills。更新运行 npx skills@latest update，新技能需重新运行 add。",
   },
 ]
 
@@ -83,12 +106,12 @@ export function Install() {
             开始使用
           </h2>
           <p className="mt-4 text-ink-400 leading-relaxed max-w-[55ch]">
-            两种进入方式，两种理念。二选一即可——两个都装会让你每个技能都有两份。
+            插件会自己更新。skills.sh 式安装则把可编辑文件复制到你的项目里，要手动更新。每个 agent 只选一种——两个都装会让你每个技能都有两份。
           </p>
         </div>
 
         {/* Tab selector — spotlight border on active */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
           {tabs.map((tab, idx) => (
             <button
               key={tab.id}
@@ -144,13 +167,15 @@ export function Install() {
             <div className="flex items-start gap-3">
               <span className="select-none font-mono text-sm text-sage-400 mt-0.5">$</span>
               <div className="flex-1">
-                <code className="font-mono text-sm sm:text-base text-ink-200 break-all">
-                  {tabs[activeTab].command}
-                </code>
+                {tabs[activeTab].commands.map((cmd) => (
+                  <code key={cmd} className="block font-mono text-sm sm:text-base text-ink-200 break-all">
+                    {cmd}
+                  </code>
+                ))}
                 <span className="inline-block w-2 h-4 bg-amber-500 ml-1 animate-blink align-middle" />
               </div>
               <button
-                onClick={() => handleCopy(tabs[activeTab].command, tabs[activeTab].id)}
+                onClick={() => handleCopy(tabs[activeTab].commands.join("\n"), tabs[activeTab].id)}
                 className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono text-ink-500 hover:text-amber-400 hover:bg-ink-800/60 transition-all"
               >
                 {copied && copiedKey === tabs[activeTab].id ? (
@@ -160,18 +185,6 @@ export function Install() {
                 )}
               </button>
             </div>
-
-            {/* Claude Code session command */}
-            {activeTab === 0 && (
-              <div className="mt-4 pt-4 border-t border-ink-800/60">
-                <div className="flex items-start gap-3">
-                  <span className="select-none font-mono text-sm text-ink-600 mt-0.5">›</span>
-                  <code className="flex-1 font-mono text-sm text-ink-400 break-all">
-                    /plugin install mattpocock-skills
-                  </code>
-                </div>
-              </div>
-            )}
 
             {/* Note */}
             <p className="mt-5 text-xs text-ink-600 leading-relaxed max-w-[65ch]">

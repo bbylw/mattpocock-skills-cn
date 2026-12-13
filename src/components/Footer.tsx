@@ -11,6 +11,9 @@ const marqueeItems = [
   "triage",
   "prototype",
   "research",
+  "implement-spec",
+  "retro",
+  "pr",
 ]
 
 export function Footer() {

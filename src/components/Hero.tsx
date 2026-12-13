@@ -119,7 +119,7 @@ export function Hero() {
               style={{ "--stagger-index": 0 } as React.CSSProperties}
             >
               <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse-dot" />
-              <span className="tracking-widest uppercase">agent_skills v2.0</span>
+              <span className="tracking-widest uppercase">agent_skills v1.3.2</span>
               <span className="text-ink-600">— 适用于任何模型</span>
             </div>
 
@@ -180,7 +180,7 @@ export function Hero() {
               style={{ "--stagger-index": 4 } as React.CSSProperties}
             >
               {[
-                { value: "25+", label: "技能" },
+                { value: "27", label: "技能" },
                 { value: "60K+", label: "订阅者" },
                 { value: "2", label: "类别" },
               ].map((stat, i) => (

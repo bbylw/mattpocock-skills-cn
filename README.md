@@ -24,7 +24,7 @@
 
 ## 安装（30 秒搞定）
 
-两种进入方式，两种理念。**Claude Code 插件**把整个技能集作为一个受管理的只读包来安装，我会发布更新它就更新——你是在订阅，而不是复刻。**skills.sh** 则把可编辑的技能文件复制到你的项目中，这样你就能随意改动、据为己有。二选一即可——两个都装会让你每个技能都有两份。
+插件会自己更新。[skills.sh](https://skills.sh/mattpocock/skills) 则把可编辑的技能文件复制到你的项目中，你要手动更新它们。每个 agent 只选一种方式——两个都装会让你每个技能都有两份。
 
 ### 1. 获取技能
 
@@ -32,42 +32,75 @@
 <summary><strong>Claude Code</strong></summary>
 
 ```bash
-claude plugins install mattpocock-skills
+claude plugin install mattpocock-skills@claude-plugins-official
 ```
 
-或者在会话内执行：
-
-```
-/plugin install mattpocock-skills
-```
-
-它位于 Claude Code 官方市场，因此无需先添加任何东西，更新也会自动送达。
+默认自动更新。
 
 </details>
 
 <details>
-<summary><strong>Codex 及其他 agent</strong></summary>
+<summary><strong>Codex</strong></summary>
 
 ```bash
-npx skills@latest add mattpocock/skills
+codex plugin marketplace add mattpocock/skills
+codex plugin add mattpocock-skills@mattpocock
 ```
 
-选择你想要的技能，以及要把它们安装到哪些编码 agent 上。**安装器允许你选择要取用哪些技能——务必把 `setup-matt-pocock-skills` 包含在内。**
-
-原生 Codex 插件已在路线图中——参见 [`.agents/adr/0002-ship-as-a-claude-code-plugin.md`](https://github.com/mattpocock/skills/blob/main/.agents/adr/0002-ship-as-a-claude-code-plugin.md)。
+启动时自动更新。
 
 </details>
 
 <details>
-<summary><strong>给折腾党</strong></summary>
-
-用同一个安装器，在任何 agent 上（包括 Claude Code）都行：
+<summary><strong>GitHub Copilot</strong>（CLI 与 VS Code）</summary>
 
 ```bash
-npx skills@latest add mattpocock/skills
+copilot plugin marketplace add mattpocock/skills
+copilot plugin install mattpocock-skills@mattpocock
 ```
 
-它会把这些技能作为你拥有且可编辑的普通文件写入你的仓库。背后不会偷偷更新；想取用我的最新改动时，运行 `npx skills update` 即可。
+然后一次性地，在 `~/.copilot/settings.json` 中加入：
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "mattpocock": { "source": { "source": "github", "repo": "mattpocock/skills" }, "autoUpdate": true }
+  }
+}
+```
+
+在 VS Code 里运行 **Chat: Install Plugin From Source**，填入 `https://github.com/mattpocock/skills`。它每天更新一次。
+
+</details>
+
+<details>
+<summary><strong>Gemini CLI</strong>（手动更新）</summary>
+
+```bash
+gemini skills install https://github.com/mattpocock/skills.git --path skills/engineering
+gemini skills install https://github.com/mattpocock/skills.git --path skills/productivity
+```
+
+重新运行这两条命令即可更新。
+
+</details>
+
+<details>
+<summary><strong>其他 agent，或想要可编辑文件</strong>（手动更新）</summary>
+
+```bash
+npx skills@latest add mattpocock/skills -a <agent>  # cursor、opencode、devin、windsurf、amp、pi；省略 -a 则由你选择
+```
+
+安装器询问你取用哪些技能时，务必包含 `setup-matt-pocock-skills`。更新时运行 `npx skills@latest update`，新技能需要重新运行 `add` 才能取到。
+
+要把某个技能装成它在某个固定提交时的样子，固定安装器版本并使用完整 SHA：
+
+```bash
+npx skills@1.10.1 add https://github.com/mattpocock/skills/tree/<full-sha>/skills/engineering/domain-modeling --copy
+```
+
+`skills-lock.json` 会记录它来自哪个提交。
 
 </details>
 
@@ -75,7 +108,7 @@ npx skills@latest add mattpocock/skills
 
 在你的 agent 中，每个仓库运行一次。它会：
 
-- 询问你想用哪个问题追踪器（GitHub、Linear，或本地文件）
+- 询问你想用哪个问题追踪器（GitHub、GitLab、本地文件，或你描述的任何其他追踪器）
 - 询问你在分类（triage）工单时会打上哪些标签（`/triage` 会用到标签）
 - 询问你想把生成的文档保存在哪里
 
@@ -119,7 +152,7 @@ npx skills@latest add mattpocock/skills
 示例
 </summary>
 
-这里有一个来自我的 `course-video-manager` 仓库的 [`CONTEXT.md`](https://github.com/mattpocock/course-video-manager/blob/076a5a7a182db0fe1e62971dd7a68bcadf010f1c/CONTEXT.md) 示例。哪种读起来更轻松？
+这里有一个来自我的 `course-video-manager` 仓库的术语表示例（在那次固定提交里它还叫 [`CONTEXT.md`](https://github.com/mattpocock/course-video-manager/blob/076a5a7a182db0fe1e62971dd7a68bcadf010f1c/CONTEXT.md)，后来的技能改用了 `GLOSSARY.md` 这个约定）。哪种读起来更轻松？
 
 - **改前**："当课程里某个章节中的一课被'实体化'（即被赋予了文件系统中的某个位置）时，会出问题。"
 - **改后**："实体化级联（materialization cascade）出问题了。"
@@ -192,14 +225,16 @@ npx skills@latest add mattpocock/skills
 **用户调用**
 
 - **[ask-matt](https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/SKILL.md)** —— 询问哪个技能或流程适合你当下的处境。本仓库用户调用技能之上的一个路由器。
-- **[grill-with-docs](https://github.com/mattpocock/skills/blob/main/skills/engineering/grill-with-docs/SKILL.md)** —— 严拷式会话，同时构建你项目的领域模型，打磨术语并就地更新 `CONTEXT.md` 和 ADR。
+- **[grill-with-docs](https://github.com/mattpocock/skills/blob/main/skills/engineering/grill-with-docs/SKILL.md)** —— 严拷式会话，同时构建你项目的领域模型，打磨术语并就地更新 `GLOSSARY.md` 和 ADR。
 - **[triage](https://github.com/mattpocock/skills/blob/main/skills/engineering/triage/SKILL.md)** —— 让问题通过一组成分类角色的状态机流转。
 - **[improve-codebase-architecture](https://github.com/mattpocock/skills/blob/main/skills/engineering/improve-codebase-architecture/SKILL.md)** —— 扫描代码库以寻找「加深」机会，以可视化 HTML 报告呈现，然后就你选中的那个逐一严拷。
 - **[setup-matt-pocock-skills](https://github.com/mattpocock/skills/blob/main/skills/engineering/setup-matt-pocock-skills/SKILL.md)** —— 为本仓库配置工程技能（问题追踪器、分类标签、领域文档布局）。在使用其他工程技能前，每个仓库运行一次。
 - **[to-spec](https://github.com/mattpocock/skills/blob/main/skills/engineering/to-spec/SKILL.md)** —— 把当前对话转成一份规格说明，并发布到问题追踪器。没有访谈——只是综合你已经讨论过的内容。
 - **[to-tickets](https://github.com/mattpocock/skills/blob/main/skills/engineering/to-tickets/SKILL.md)** —— 把任何计划、规格说明或对话拆成一组「追踪子弹」式工单，每张都声明自己的阻塞边界——写成本地文件中的文本，或写成真实追踪器上的原生阻塞链接。
 - **[implement](https://github.com/mattpocock/skills/blob/main/skills/engineering/implement/SKILL.md)** —— 构建由一份规格说明或一组工单描述的工作，在预先约定的接缝处驱动 `/tdd`，并在提交前以 `/code-review` 收尾。
+- **[implement-spec](https://github.com/mattpocock/skills/blob/main/skills/engineering/implement-spec/SKILL.md)** —— 在一个集成分支上实现整份规格说明。按任务图推进工单，在就绪前沿并行运行实现子 agent 以最大化并发，最后以 `/code-review` 收尾。
 - **[wayfinder](https://github.com/mattpocock/skills/blob/main/skills/engineering/wayfinder/SKILL.md)** —— 把远超单个 agent 会话所能承载的一大块工作，规划成问题追踪器上一张共享的决策工单地图——逐一解决，直到通往目的地的路清晰为止。
+- **[retro](https://github.com/mattpocock/skills/blob/main/skills/engineering/retro/SKILL.md)** —— 在一次会话后，按严重程度从高到低，建议改进编程 agent 的环境（导航、自动化检查、编码标准、引导文件、工具）。
 
 **模型调用**
 
@@ -207,10 +242,10 @@ npx skills@latest add mattpocock/skills
 - **[diagnosing-bugs](https://github.com/mattpocock/skills/blob/main/skills/engineering/diagnosing-bugs/SKILL.md)** —— 针对疑难 bug 和性能回退的严谨诊断循环：构建一个在本 bug 上变红的反馈回路 → 最小化 → 假设 → 插桩 → 修复 → 回归测试。
 - **[research](https://github.com/mattpocock/skills/blob/main/skills/engineering/research/SKILL.md)** —— 针对高可信的一手来源调研一个问题，并把结论以带引用的 Markdown 文件记录到仓库中，作为后台 agent 运行。
 - **[tdd](https://github.com/mattpocock/skills/blob/main/skills/engineering/tdd/SKILL.md)** —— 测试驱动开发，采用红-绿-重构循环。一次以一个垂直切片的方式构建功能或修复 bug。
-- **[domain-modeling](https://github.com/mattpocock/skills/blob/main/skills/engineering/domain-modeling/SKILL.md)** —— 主动构建并打磨项目的领域模型——对照术语表挑战术语、用边界场景施压测试，并就地更新 `CONTEXT.md` 和 ADR。
+- **[domain-modeling](https://github.com/mattpocock/skills/blob/main/skills/engineering/domain-modeling/SKILL.md)** —— 主动构建并打磨项目的领域模型——对照术语表挑战术语、用边界场景施压测试，并就地更新 `GLOSSARY.md` 和 ADR。
 - **[codebase-design](https://github.com/mattpocock/skills/blob/main/skills/engineering/codebase-design/SKILL.md)** —— 设计深模块（deep modules）的共享纪律与词汇：大量行为藏在一个小接口之后，置于干净的接缝处，并可通过该接口测试。
 - **[code-review](https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md)** —— 对自某个固定点以来的 diff 做双轴审查：**标准（Standards）**（它是否遵循仓库的编码标准，外加一个 Fowler 坏味道基线？）与**规格（Spec）**（它是否忠实地实现了源头的 issue/规格？），以并行子 agent 运行，互不污染。
-- **[resolving-merge-conflicts](https://github.com/mattpocock/skills/blob/main/skills/engineering/resolving-merge-conflicts/SKILL.md)** —— 逐块走完一个进行中的 git merge 或 rebase 冲突，依据追溯到各方一手来源的意图来解决，然后完成该操作——绝不 `--abort`。
+- **[pr](https://github.com/mattpocock/skills/blob/main/skills/engineering/pr/SKILL.md)** —— Pull Request 正文的形状：用最小的图示说明改动（摘要）、给出改前/改后证据，并判断合并危险（单向门还是双向门，加上波及范围）。
 - **[wizard](https://github.com/mattpocock/skills/blob/main/skills/engineering/wizard/SKILL.md)** —— 生成一个交互式 bash 向导，带着人类走过只有他们才能完成的步骤：配置基础设施、设置凭据或 CI 密钥、走查不熟悉的第三方后台，或运行一次性的迁移/切换。
 
 ### Productivity（效率）
@@ -219,13 +254,13 @@ npx skills@latest add mattpocock/skills
 
 **用户调用**
 
-- **[grill-me](https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md)** —— 就被 relentlessly 地就一个计划或设计盘问，直到设计树的每个分支都被解决。
+- **[grill-me](https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md)** —— 持续地就一个计划或设计接受盘问，直到设计树的每个分支都被解决。
 - **[handoff](https://github.com/mattpocock/skills/blob/main/skills/productivity/handoff/SKILL.md)** —— 把当前对话压缩成一份交接文档，以便另一个 agent 继续这项工作。
 - **[teach](https://github.com/mattpocock/skills/blob/main/skills/productivity/teach/SKILL.md)** —— 在多个会话中教用户一项新技能或概念，以当前目录作为一个有状态的教学习工作区。
 - **[to-questionnaire](https://github.com/mattpocock/skills/blob/main/skills/productivity/to-questionnaire/SKILL.md)** —— 把你独自无法决定的事情，转成一份 Markdown 问卷给那个唯一能作答的人——异步填写，或一起开会填。它盘问的是这次发件（发给谁、你需要拿回什么），而不是主题本身。
-- **[wait-what](https://github.com/mattpocock/skills/blob/main/skills/productivity/wait-what/SKILL.md)** —— 一旦某条消息没被听懂就立刻触发。agent 会结合你所缺失的上下文，用大白话并借助你的 `CONTEXT.md` 词汇，重新把它讲一遍。
+- **[wait-what](https://github.com/mattpocock/skills/blob/main/skills/productivity/wait-what/SKILL.md)** —— 一旦某条消息没被听懂就立刻触发。agent 会结合你所缺失的上下文，用大白话并借助你的 `GLOSSARY.md` 词汇，重新把它讲一遍。
 
 **模型调用**
 
-- **[grilling](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md)** —— 就一个计划、决策或想法对用户进行 relentlessly 的盘问，直到设计树的每个分支都被解决。`grill-me`、`grill-with-docs`、`triage`、`wayfinder` 和 `improve-codebase-architecture` 背后可复用的访谈原语。
+- **[grilling](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md)** —— 就一个计划、决策或想法对用户进行不松口的盘问，直到设计树的每个分支都被解决。`grill-me`、`grill-with-docs`、`triage`、`wayfinder` 和 `improve-codebase-architecture` 背后可复用的访谈原语。
 - **[writing-for-agents](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL.md)** —— 为 agent 写文档：技能、AGENTS.md/CLAUDE.md，以及任何 agent 通过指针可达的文档。
