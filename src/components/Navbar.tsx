@@ -62,8 +62,15 @@ export function Navbar() {
       <nav className="mx-auto max-w-[1400px] px-6 lg:px-10 h-16 flex items-center justify-between">
         {/* Logo — monospace style */}
         <a href="#top" className="flex items-center gap-2.5 group">
-          <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-500 text-ink-950 font-bold font-mono text-base transition-transform group-hover:scale-105">
-            S
+          <span className="inline-flex transition-transform group-hover:scale-105">
+            <svg aria-hidden="true" className="w-8 h-8" viewBox="0 0 64 64" fill="none">
+              <rect width="64" height="64" rx="14" fill="#16151a" />
+              <rect x="6" y="6" width="52" height="52" rx="11" stroke="#d97757" strokeOpacity="0.45" strokeWidth="2" />
+              <rect x="15" y="15" width="15" height="15" rx="3.5" fill="#f5f0f2" />
+              <rect x="34" y="15" width="15" height="15" rx="3.5" fill="#d97757" />
+              <rect x="15" y="34" width="15" height="15" rx="3.5" fill="#8da06f" />
+              <path d="M38.5 34 49 49h-9.5L34 41.5V34h4.5Z" fill="#e88c5e" />
+            </svg>
           </span>
           <span className="font-mono text-sm text-ink-200">
             <span className="text-amber-500">~</span>/skills
