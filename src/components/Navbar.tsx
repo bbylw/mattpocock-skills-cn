@@ -1,22 +1,54 @@
 import { useEffect, useState } from "react"
 
 const navItems = [
-  { label: "理念", href: "#philosophy", cmd: "philosophy" },
-  { label: "安装", href: "#install", cmd: "install" },
-  { label: "痛点", href: "#pain-points", cmd: "pain-points" },
-  { label: "技能", href: "#skills", cmd: "skills" },
+  { label: "理念", href: "#philosophy", id: "philosophy", cmd: "philosophy" },
+  { label: "安装", href: "#install", id: "install", cmd: "install" },
+  { label: "痛点", href: "#pain-points", id: "pain-points", cmd: "pain-points" },
+  { label: "技能", href: "#skills", id: "skills", cmd: "skills" },
 ]
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [activeItem, setActiveItem] = useState<number | null>(null)
+  const [hoverItem, setHoverItem] = useState<number | null>(null)
+  const [visibleId, setVisibleId] = useState<string | null>(null)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20)
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
+
+  // Scroll spy — light up the nav item of the section in view
+  useEffect(() => {
+    const sections = navItems
+      .map((item) => document.getElementById(item.id))
+      .filter((el): el is HTMLElement => el !== null)
+    if (sections.length === 0) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setVisibleId(entry.target.id)
+        }
+      },
+      { rootMargin: "-40% 0px -55% 0px" },
+    )
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
+  }, [])
+
+  // Close the mobile menu with Escape
+  useEffect(() => {
+    if (!mobileOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [mobileOpen])
+
+  const isActive = (i: number, id: string) =>
+    hoverItem === i || visibleId === id
 
   return (
     <header
@@ -44,12 +76,17 @@ export function Navbar() {
             <a
               key={item.href}
               href={item.href}
-              onMouseEnter={() => setActiveItem(i)}
-              onMouseLeave={() => setActiveItem(null)}
+              aria-current={visibleId === item.id ? "true" : undefined}
+              onMouseEnter={() => setHoverItem(i)}
+              onMouseLeave={() => setHoverItem(null)}
+              onFocus={() => setHoverItem(i)}
+              onBlur={() => setHoverItem(null)}
               className="relative px-3 py-1.5 rounded-lg text-xs font-mono transition-all duration-300"
               style={{
-                transform: activeItem === i ? "scale(1.12)" : "scale(1)",
-                color: activeItem === i ? "var(--color-amber-500)" : "var(--color-ink-500)",
+                transform: isActive(i, item.id) ? "scale(1.12)" : "scale(1)",
+                color: isActive(i, item.id)
+                  ? "var(--color-amber-500)"
+                  : "var(--color-ink-500)",
                 transitionTimingFunction: "var(--ease-smooth-out)",
               }}
             >
@@ -58,7 +95,7 @@ export function Navbar() {
               <span
                 className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 h-0.5 bg-amber-500 transition-all duration-300"
                 style={{
-                  width: activeItem === i ? "60%" : "0%",
+                  width: isActive(i, item.id) ? "60%" : "0%",
                   transitionTimingFunction: "var(--ease-smooth-out)",
                 }}
               />
@@ -81,7 +118,7 @@ export function Navbar() {
           </a>
           <a
             href="#install"
-            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-mono font-semibold text-ink-950 bg-amber-500 hover:bg-amber-400 transition-colors"
+            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-mono font-semibold text-ink-950 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 active:scale-[0.97] transition-[background-color,transform] duration-200"
           >
             install →
           </a>
@@ -106,8 +143,14 @@ export function Navbar() {
       </nav>
 
       {/* Mobile menu */}
-      {mobileOpen && (
-        <div id="mobile-nav" className="md:hidden glass border-t border-ink-800/60">
+      <div
+        id="mobile-nav"
+        aria-hidden={!mobileOpen}
+        className={`md:hidden glass border-t border-ink-800/60 overflow-hidden transition-[max-height,opacity] duration-300 ease-out ${
+          mobileOpen ? "max-h-80 opacity-100" : "max-h-0 opacity-0 border-t-0"
+        }`}
+        style={{ transitionTimingFunction: "var(--ease-smooth-out)" }}
+      >
           <div className="px-6 py-3 flex flex-col gap-1">
             {navItems.map((item) => (
               <a
@@ -122,8 +165,7 @@ export function Navbar() {
               </a>
             ))}
           </div>
-        </div>
-      )}
+      </div>
     </header>
   )
 }

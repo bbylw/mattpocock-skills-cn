@@ -17,9 +17,9 @@
   --color-ink-900: #1c1b20;     /* primary surface */
   --color-ink-850: #211f25;     /* raised surface */
   --color-ink-800: #2a282e;     /* card border tone */
-  --color-ink-700: #3a373e;     /* subtle border */
-  --color-ink-600: #4f4b54;     /* muted text */
-  --color-ink-500: #6b6671;     /* secondary text */
+  --color-ink-700: #45414b;     /* subtle border */
+  --color-ink-600: #6f6a76;     /* muted text */
+  --color-ink-500: #857f8c;     /* secondary text */
   --color-ink-400: #948f9a;     /* body text */
   --color-ink-300: #c4bfc9;     /* heading text */
   --color-ink-200: #e4dfe6;     /* bright text */
@@ -53,6 +53,7 @@
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
     -webkit-font-smoothing: antialiased;
+    scrollbar-color: var(--color-ink-700) var(--color-ink-950);
   }
 
   body {
@@ -91,6 +92,24 @@
 /* ── Utilities ── */
 @layer utilities {
   .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Shared section header — eyebrow label + title.
+     Chinese titles need looser tracking/leading than Latin. */
+  .section-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-amber-500);
+  }
+  .section-title {
+    margin-top: 0.75rem;
+    font-weight: 700;
+    color: var(--color-ink-100);
+    letter-spacing: 0.02em;
+    line-height: 1.18;
     text-wrap: balance;
   }
 
@@ -177,13 +196,13 @@
     }
   }
 
-  /* Stagger children via CSS variable — fallback visible */
-  .stagger > * {
+  /* Stagger entrance — applied to the block itself via --stagger-index */
+  .stagger {
     opacity: 1;
     transform: none;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .stagger > * {
+    .stagger {
       opacity: 0;
       transform: translateY(24px);
       animation: stagger-in 0.7s var(--ease-smooth-out) forwards;

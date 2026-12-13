@@ -25,7 +25,7 @@ function PainPointCard({ point, idx }: { point: typeof painPoints[0]; idx: numbe
       >
         {/* Left accent bar — grows on hover */}
         <div
-          className={`absolute left-0 top-0 bottom-0 w-1 ${accent.bar} origin-top scale-y-0 group-hover:scale-y-100 transition-transform duration-500`}
+          className={`absolute left-0 top-0 bottom-0 w-1 ${accent.bar} origin-top scale-y-[0.25] group-hover:scale-y-100 transition-transform duration-500`}
           style={{ transitionTimingFunction: "var(--ease-smooth-out)" }}
         />
 
@@ -34,7 +34,7 @@ function PainPointCard({ point, idx }: { point: typeof painPoints[0]; idx: numbe
             {/* Left: number + title */}
             <div className="lg:col-span-4">
               <div className="flex items-baseline gap-3 mb-3">
-                <span className={`font-mono text-5xl sm:text-6xl font-bold ${accent.text} opacity-20 group-hover:opacity-100 transition-opacity`}>
+                <span className={`font-mono text-5xl sm:text-6xl font-bold ${accent.text} opacity-35 group-hover:opacity-100 transition-opacity`}>
                   {point.number}
                 </span>
                 <span className={`font-mono text-xs ${accent.text} uppercase tracking-widest`}>
@@ -76,7 +76,7 @@ function PainPointCard({ point, idx }: { point: typeof painPoints[0]; idx: numbe
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-mono text-xs text-ink-500 hover:text-amber-400 transition-colors"
+                    className="inline-flex items-center gap-1.5 py-1 font-mono text-xs text-ink-400 hover:text-amber-400 active:text-amber-500 transition-colors"
                   >
                     <span className={accent.text}>→</span>
                     {link.label}
@@ -102,10 +102,10 @@ export function PainPoints() {
       <div className="relative mx-auto max-w-[1400px] px-6 lg:px-10">
         {/* Header */}
         <div className="mb-12 reveal-on-scroll">
-          <span className="font-mono text-xs uppercase tracking-widest text-amber-500">
+          <span className="section-eyebrow">
             // 为何存在
           </span>
-          <h2 className="mt-3 text-3xl sm:text-4xl md:text-5xl font-bold text-ink-100 tracking-tighter max-w-2xl">
+          <h2 className="section-title text-3xl sm:text-4xl md:text-5xl max-w-2xl">
             四个常见失败模式，
             <span className="text-amber-500">四种修复</span>
           </h2>

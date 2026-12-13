@@ -47,7 +47,7 @@ function SkillCard({ skill }: { skill: Skill }) {
       </p>
 
       {/* Tags — outside/below, per bento paradigm */}
-      <div className="flex items-center gap-2 font-mono text-[10px]">
+      <div className="flex items-center gap-2 font-mono text-[11px]">
         <span className={`${categoryStyles[skill.category]} uppercase tracking-wider`}>
           {categoryShort[skill.category]}
         </span>
@@ -113,10 +113,10 @@ export function Skills() {
       <div className="relative mx-auto max-w-[1400px] px-6 lg:px-10">
         {/* Header — left-aligned */}
         <div className="mb-10 reveal-on-scroll">
-          <span className="font-mono text-xs uppercase tracking-widest text-amber-500">
+          <span className="section-eyebrow">
             // 技能参考
           </span>
-          <h2 className="mt-3 text-3xl sm:text-4xl md:text-5xl font-bold text-ink-100 tracking-tighter">
+          <h2 className="section-title text-3xl sm:text-4xl md:text-5xl">
             全部技能
           </h2>
           <p className="mt-4 text-ink-400 leading-relaxed max-w-[60ch]">
@@ -127,9 +127,9 @@ export function Skills() {
         </div>
 
         {/* Filters — terminal-style bar, not centered */}
-        <div className="mb-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3 rounded-xl border border-ink-800 bg-ink-900/50 reveal-on-scroll">
+        <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-3 p-3 rounded-xl border border-ink-800 bg-ink-900/50 reveal-on-scroll">
           {/* Search input */}
-          <div className="flex items-center gap-2 flex-1 max-w-xs">
+          <div className="flex items-center gap-2 flex-1 sm:max-w-xs rounded-lg border border-transparent px-1 -mx-1 py-1 transition-colors focus-within:border-amber-500/40 focus-within:bg-ink-850/60">
             <span className="font-mono text-sm text-sage-400">/</span>
             <label className="sr-only" htmlFor="skill-search">搜索技能</label>
             <input
@@ -138,14 +138,14 @@ export function Skills() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="搜索技能…"
-              className="flex-1 bg-transparent text-sm font-mono text-ink-200 placeholder-ink-500 focus:outline-none"
+              className="flex-1 min-w-0 bg-transparent text-sm font-mono text-ink-200 placeholder-ink-500 focus:outline-none"
             />
             {search && (
               <button
                 type="button"
                 aria-label="清除搜索"
                 onClick={() => setSearch("")}
-                className="font-mono text-xs text-ink-500 hover:text-amber-400"
+                className="shrink-0 px-2 py-1 -my-1 rounded font-mono text-xs text-ink-400 hover:text-amber-400 active:text-amber-500 transition-colors"
               >
                 ✕
               </button>
@@ -156,7 +156,8 @@ export function Skills() {
           <span className="hidden sm:block w-px h-6 bg-ink-800" />
 
           {/* Category */}
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1" role="group" aria-label="按类别筛选">
+            <span className="mr-1 hidden lg:inline font-mono text-[10px] uppercase tracking-widest text-ink-500">类别</span>
             <FilterButton label="全部" active={categoryFilter === "all"} onClick={() => setCategoryFilter("all")} />
             <FilterButton label="工程" active={categoryFilter === "engineering"} onClick={() => setCategoryFilter("engineering")} />
             <FilterButton label="效率" active={categoryFilter === "productivity"} onClick={() => setCategoryFilter("productivity")} />
@@ -166,14 +167,15 @@ export function Skills() {
           <span className="hidden sm:block w-px h-6 bg-ink-800" />
 
           {/* Invocation */}
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1" role="group" aria-label="按调用方筛选">
+            <span className="mr-1 hidden lg:inline font-mono text-[10px] uppercase tracking-widest text-ink-500">调用</span>
             <FilterButton label="全部" active={invocationFilter === "all"} onClick={() => setInvocationFilter("all")} />
             <FilterButton label="用户调用" active={invocationFilter === "user"} onClick={() => setInvocationFilter("user")} />
             <FilterButton label="模型调用" active={invocationFilter === "model"} onClick={() => setInvocationFilter("model")} />
           </div>
 
           {/* Count */}
-          <span className="font-mono text-xs text-ink-600 ml-auto">
+          <span className="font-mono text-xs text-ink-500 ml-auto">
             [{String(filtered.length).padStart(2, "0")} 个结果]
           </span>
         </div>
@@ -181,8 +183,19 @@ export function Skills() {
         {/* Skills — CSS columns masonry (not equal grid) */}
         {filtered.length === 0 ? (
           <div className="py-20 text-center">
-            <p className="font-mono text-sm text-ink-600">// 没有找到匹配的技能</p>
-            <p className="text-xs text-ink-700 mt-2">换个筛选条件，或换个搜索词</p>
+            <p className="font-mono text-sm text-ink-500">// 没有找到匹配的技能</p>
+            <p className="text-xs text-ink-500 mt-2">换个筛选条件，或换个搜索词</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("")
+                setCategoryFilter("all")
+                setInvocationFilter("all")
+              }}
+              className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-mono text-amber-500 border border-amber-500/30 hover:bg-amber-500/10 hover:border-amber-500/50 active:scale-[0.97] transition-[background-color,border-color,transform] duration-200"
+            >
+              清除筛选
+            </button>
           </div>
         ) : (
           <div className="space-y-12">

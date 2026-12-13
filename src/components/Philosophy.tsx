@@ -39,10 +39,10 @@ export function Philosophy() {
       <div className="mx-auto max-w-[1400px] px-6 lg:px-10">
         {/* Section header — left-aligned, not centered */}
         <div className="mb-12 reveal-on-scroll">
-          <span className="font-mono text-xs uppercase tracking-widest text-amber-500">
+          <span className="section-eyebrow">
             // 设计理念
           </span>
-          <h2 className="mt-3 text-3xl sm:text-4xl md:text-5xl font-bold text-ink-100 tracking-tighter text-balance max-w-3xl">
+          <h2 className="section-title text-3xl sm:text-4xl md:text-5xl max-w-3xl">
             不是接管流程，而是
             <span className="text-amber-500">归还控制权</span>
           </h2>
@@ -57,12 +57,12 @@ export function Philosophy() {
                 className="flex items-center justify-between py-3 group"
               >
                 <div className="flex items-center gap-4">
-                  <span className="font-mono text-sm text-ink-600 line-through">
+                  <span className="font-mono text-sm text-ink-500 line-through">
                     {cp.tool}
                   </span>
                   <span className="text-sm text-ink-500">{cp.reason}</span>
                 </div>
-                <span className="font-mono text-xs text-amber-500 opacity-0 group-hover:opacity-100 transition-opacity">
+                <span className="font-mono text-xs text-amber-500 opacity-70 transition-opacity group-hover:opacity-100">
                   × rejected
                 </span>
               </div>
@@ -75,7 +75,7 @@ export function Philosophy() {
           {features.map((feature, idx) => (
             <div
               key={feature.title}
-              className={`spotlight-border group relative rounded-2xl border border-ink-800 bg-ink-900 p-6 sm:p-8 transition-all hover:bg-ink-850 ${feature.span} reveal-on-scroll`}
+              className={`spotlight-border group relative rounded-2xl border border-ink-800 bg-ink-900 p-6 sm:p-8 transition-all duration-300 hover:bg-ink-850 hover:border-ink-700 hover:-translate-y-0.5 ${feature.span} reveal-on-scroll`}
               style={
                 {
                   "--spot-x": "50%",

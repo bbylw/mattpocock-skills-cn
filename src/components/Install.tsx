@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { spotlightOnMove } from "../lib/spotlight"
 
 interface Tab {
@@ -78,6 +78,7 @@ export function Install() {
   const [activeTab, setActiveTab] = useState(0)
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
   const timerRef = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(timerRef.current), [])
 
   const handleCopy = async (text: string, key: string) => {
     try {
@@ -106,10 +107,10 @@ export function Install() {
       <div className="relative mx-auto max-w-[1400px] px-6 lg:px-10">
         {/* Header — left-aligned */}
         <div className="mb-12 reveal-on-scroll">
-          <span className="font-mono text-xs uppercase tracking-widest text-amber-500">
+          <span className="section-eyebrow">
             // 安装 · 30 秒搞定
           </span>
-          <h2 className="mt-3 text-3xl sm:text-4xl md:text-5xl font-bold text-ink-100 tracking-tighter">
+          <h2 className="section-title text-3xl sm:text-4xl md:text-5xl">
             开始使用
           </h2>
           <p className="mt-4 text-ink-400 leading-relaxed max-w-[55ch]">
@@ -118,13 +119,25 @@ export function Install() {
         </div>
 
         {/* Tab selector — spotlight border on active */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
+        <div role="tablist" aria-label="安装方式" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
           {tabs.map((tab, idx) => (
             <button
               type="button"
+              role="tab"
+              id={`tab-${tab.id}`}
+              aria-selected={activeTab === idx}
+              aria-controls={`panel-${tabs[activeTab]?.id ?? tab.id}`}
+              tabIndex={activeTab === idx ? 0 : -1}
               key={tab.id}
-              aria-pressed={activeTab === idx}
               onClick={() => setActiveTab(idx)}
+              onKeyDown={(e) => {
+                if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return
+                e.preventDefault()
+                const dir = e.key === "ArrowRight" ? 1 : -1
+                const next = (idx + dir + tabs.length) % tabs.length
+                setActiveTab(next)
+                document.getElementById(`tab-${tabs[next].id}`)?.focus()
+              }}
               className={`spotlight-border group text-left p-5 rounded-xl border transition-all ${
                 activeTab === idx
                   ? "border-amber-500/40 bg-ink-850"
@@ -147,6 +160,9 @@ export function Install() {
 
         {/* Terminal block — spotlight border, glass */}
         <div
+          role="tabpanel"
+          id={`panel-${tabs[activeTab].id}`}
+          aria-labelledby={`tab-${tabs[activeTab].id}`}
           className="spotlight-border rounded-2xl border border-ink-800 bg-ink-950/80 overflow-hidden shadow-diffuse reveal-on-scroll"
           onMouseMove={spotlightOnMove}
         >
@@ -180,7 +196,7 @@ export function Install() {
                 aria-live="polite"
                 aria-label="复制安装命令"
                 onClick={() => handleCopy(tabs[activeTab].commands.join("\n"), tabs[activeTab].id)}
-                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono text-ink-500 hover:text-amber-400 hover:bg-ink-800/60 transition-all"
+                className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 -my-1 rounded-lg text-xs font-mono text-ink-300 border border-ink-800 hover:text-amber-400 hover:bg-ink-800/60 hover:border-ink-600 active:scale-[0.97] transition-[color,background-color,border-color,transform] duration-200"
               >
                 {copiedKey === tabs[activeTab].id ? (
                   <span className="text-sage-400">✓ 已复制</span>
@@ -211,7 +227,7 @@ export function Install() {
                   {
                     "--stagger-index": idx,
                     position: "sticky",
-                    top: `${idx * 2}rem`,
+                    top: `calc(4.5rem + ${idx * 1.5}rem)`,
                     zIndex: 10 - idx,
                   } as React.CSSProperties
                 }

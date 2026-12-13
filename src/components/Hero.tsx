@@ -56,7 +56,10 @@ function MagneticLink({
 
   const handleMove = (e: React.MouseEvent) => {
     const el = ref.current
-    if (!el || el.dataset.mag)
+    if (!el || el.dataset.mag) return
+    if (!window.matchMedia("(pointer: fine)").matches) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (el.dataset.mag)
       return
     el.dataset.mag = "1"
     const { clientX, clientY } = e
@@ -127,12 +130,12 @@ export function Hero() {
             >
               <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse-dot" />
               <span className="tracking-widest uppercase">agent_skills v1.3.2</span>
-              <span className="text-ink-600">— 适用于任何模型</span>
+              <span className="text-ink-500">— 适用于任何模型</span>
             </div>
 
             {/* Headline — large, tight tracking, no gradient text */}
             <h1
-              className="font-sans text-5xl sm:text-6xl md:text-7xl lg:text-[5.5rem] font-bold tracking-tighter leading-[0.95] text-ink-100 text-balance mb-6 stagger"
+              className="font-sans text-[2.75rem] sm:text-6xl md:text-7xl lg:text-[5.5rem] font-bold tracking-normal leading-[1.08] [letter-spacing:0.02em] text-ink-100 text-balance mb-6 stagger"
               style={{ "--stagger-index": 1 } as React.CSSProperties}
             >
               写给真正<br />
@@ -160,7 +163,7 @@ export function Hero() {
             >
               <MagneticLink
                 href="#install"
-                className="group inline-flex items-center gap-3 px-7 py-4 rounded-xl text-sm font-semibold text-ink-950 bg-amber-500 hover:bg-amber-400 shadow-diffuse"
+                className="group inline-flex items-center gap-3 px-7 py-4 rounded-xl text-sm font-semibold text-ink-950 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 active:scale-[0.98] transition-[background-color,transform] duration-200 shadow-diffuse"
               >
                 <span>30 秒安装</span>
                 <svg aria-hidden="true" className="w-4 h-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -172,7 +175,7 @@ export function Hero() {
                 href="https://github.com/mattpocock/skills"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-7 py-4 rounded-xl text-sm font-medium text-ink-300 glass hover:text-ink-100"
+                className="inline-flex items-center gap-2 px-7 py-4 rounded-xl text-sm font-medium text-ink-300 glass hover:text-ink-100 hover:border-ink-600 active:scale-[0.98] transition-[color,border-color,transform] duration-200"
               >
                 <svg aria-hidden="true" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.66 1.05-.82 1.65S8.93 17.41 9 18v4" />
@@ -183,7 +186,7 @@ export function Hero() {
 
             {/* Stats — inline, not cards */}
             <div
-              className="mt-16 flex items-center gap-8 font-mono stagger"
+              className="mt-16 flex flex-wrap items-center gap-x-8 gap-y-4 font-mono stagger"
               style={{ "--stagger-index": 4 } as React.CSSProperties}
             >
               {[
@@ -195,7 +198,7 @@ export function Hero() {
                   <span className="text-2xl font-bold text-ink-100">
                     {stat.value}
                   </span>
-                  <span className="text-xs text-ink-600 uppercase tracking-widest">
+                  <span className="text-xs text-ink-500 uppercase tracking-widest">
                     {stat.label}
                   </span>
                   {i < 2 && <span className="text-ink-700 ml-4">/</span>}
@@ -208,7 +211,7 @@ export function Hero() {
 
       {/* Bottom strip — terminal style */}
       <div className="relative z-10 border-t border-ink-800/60 glass">
-        <div className="mx-auto max-w-[1400px] px-6 lg:px-10 py-3 flex items-center justify-between font-mono text-xs text-ink-600">
+        <div className="mx-auto max-w-[1400px] px-6 lg:px-10 py-3 flex items-center justify-between font-mono text-xs text-ink-500">
           <div className="flex items-center gap-2">
             <span className="text-amber-500">~</span>
             <span>cwd: /agent-skills</span>
