@@ -1,4 +1,5 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
+import { spotlightOnMove } from "../lib/spotlight"
 
 interface Tab {
   id: string
@@ -75,17 +76,23 @@ const steps = [
 
 export function Install() {
   const [activeTab, setActiveTab] = useState(0)
-  const [copied, setCopied] = useState(false)
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
+  const timerRef = useRef<number | undefined>(undefined)
 
-  const handleCopy = (text: string, key: string) => {
-    navigator.clipboard.writeText(text)
-    setCopied(true)
+  const handleCopy = async (text: string, key: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      const ta = document.createElement("textarea")
+      ta.value = text
+      document.body.appendChild(ta)
+      ta.select()
+      document.execCommand("copy")
+      ta.remove()
+    }
     setCopiedKey(key)
-    setTimeout(() => {
-      setCopied(false)
-      setCopiedKey(null)
-    }, 2000)
+    window.clearTimeout(timerRef.current)
+    timerRef.current = window.setTimeout(() => setCopiedKey(null), 2000)
   }
 
   return (
@@ -114,18 +121,16 @@ export function Install() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
           {tabs.map((tab, idx) => (
             <button
+              type="button"
               key={tab.id}
+              aria-pressed={activeTab === idx}
               onClick={() => setActiveTab(idx)}
               className={`spotlight-border group text-left p-5 rounded-xl border transition-all ${
                 activeTab === idx
                   ? "border-amber-500/40 bg-ink-850"
                   : "border-ink-800 bg-ink-900 hover:bg-ink-850 hover:border-ink-700"
               }`}
-              onMouseMove={(e) => {
-                const rect = e.currentTarget.getBoundingClientRect()
-                e.currentTarget.style.setProperty("--spot-x", `${e.clientX - rect.left}px`)
-                e.currentTarget.style.setProperty("--spot-y", `${e.clientY - rect.top}px`)
-              }}
+              onMouseMove={spotlightOnMove}
             >
               <div className="flex items-center gap-2 mb-1">
                 <span className={`font-mono text-xs ${activeTab === idx ? "text-amber-500" : "text-ink-700"}`}>
@@ -143,11 +148,7 @@ export function Install() {
         {/* Terminal block — spotlight border, glass */}
         <div
           className="spotlight-border rounded-2xl border border-ink-800 bg-ink-950/80 overflow-hidden shadow-diffuse reveal-on-scroll"
-          onMouseMove={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect()
-            e.currentTarget.style.setProperty("--spot-x", `${e.clientX - rect.left}px`)
-            e.currentTarget.style.setProperty("--spot-y", `${e.clientY - rect.top}px`)
-          }}
+          onMouseMove={spotlightOnMove}
         >
           {/* Terminal header */}
           <div className="flex items-center gap-3 px-5 py-3 border-b border-ink-800/80 bg-ink-900/60">
@@ -175,13 +176,16 @@ export function Install() {
                 <span className="inline-block w-2 h-4 bg-amber-500 ml-1 animate-blink align-middle" />
               </div>
               <button
+                type="button"
+                aria-live="polite"
+                aria-label="复制安装命令"
                 onClick={() => handleCopy(tabs[activeTab].commands.join("\n"), tabs[activeTab].id)}
                 className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono text-ink-500 hover:text-amber-400 hover:bg-ink-800/60 transition-all"
               >
-                {copied && copiedKey === tabs[activeTab].id ? (
-                  <span className="text-sage-400">✓ copied</span>
+                {copiedKey === tabs[activeTab].id ? (
+                  <span className="text-sage-400">✓ 已复制</span>
                 ) : (
-                  "copy"
+                  "复制"
                 )}
               </button>
             </div>
@@ -211,11 +215,7 @@ export function Install() {
                     zIndex: 10 - idx,
                   } as React.CSSProperties
                 }
-                onMouseMove={(e) => {
-                  const rect = e.currentTarget.getBoundingClientRect()
-                  e.currentTarget.style.setProperty("--spot-x", `${e.clientX - rect.left}px`)
-                  e.currentTarget.style.setProperty("--spot-y", `${e.clientY - rect.top}px`)
-                }}
+                onMouseMove={spotlightOnMove}
               >
                 <span className="font-mono text-2xl sm:text-3xl font-bold text-ink-800 group-hover:text-amber-500/30 transition-colors">
                   {step.num}

@@ -1,3 +1,5 @@
+import { spotlightOnMove } from "../lib/spotlight"
+
 const features = [
   {
     title: "小巧",
@@ -81,11 +83,7 @@ export function Philosophy() {
                   "--stagger-index": idx,
                 } as React.CSSProperties
               }
-              onMouseMove={(e) => {
-                const rect = e.currentTarget.getBoundingClientRect()
-                e.currentTarget.style.setProperty("--spot-x", `${e.clientX - rect.left}px`)
-                e.currentTarget.style.setProperty("--spot-y", `${e.clientY - rect.top}px`)
-              }}
+              onMouseMove={spotlightOnMove}
             >
               {/* Number — outside/below, not inside card */}
               <div className="flex items-baseline gap-3 mb-3">

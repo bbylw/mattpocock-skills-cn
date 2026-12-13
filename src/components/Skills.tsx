@@ -1,4 +1,5 @@
-import { useState, useMemo, useRef } from "react"
+import { useState, useMemo } from "react"
+import { spotlightOnMove } from "../lib/spotlight"
 import { skills, type Skill } from "../data/skills"
 
 type CategoryFilter = "all" | "engineering" | "productivity"
@@ -21,26 +22,13 @@ const categoryStyles: Record<Skill["category"], string> = {
 
 // Spotlight border card with directional hover
 function SkillCard({ skill }: { skill: Skill }) {
-  const ref = useRef<HTMLAnchorElement>(null)
-  const [hovered, setHovered] = useState(false)
-
-  const handleMove = (e: React.MouseEvent) => {
-    const el = ref.current
-    if (!el) return
-    const rect = el.getBoundingClientRect()
-    el.style.setProperty("--spot-x", `${e.clientX - rect.left}px`)
-    el.style.setProperty("--spot-y", `${e.clientY - rect.top}px`)
-  }
 
   return (
     <a
-      ref={ref}
       href={skill.url}
       target="_blank"
       rel="noopener noreferrer"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onMouseMove={handleMove}
+      onMouseMove={spotlightOnMove}
       className="spotlight-border group block break-inside-avoid mb-3 rounded-2xl border border-ink-800 bg-ink-900/60 p-5 transition-all hover:bg-ink-850 hover:border-ink-700"
     >
       {/* Top row: command + link icon */}
@@ -48,7 +36,7 @@ function SkillCard({ skill }: { skill: Skill }) {
         <code className="font-mono text-sm font-semibold text-ink-100 group-hover:text-amber-400 transition-colors">
           /{skill.name}
         </code>
-        <svg className={`w-3.5 h-3.5 transition-all ${hovered ? "text-amber-400 translate-x-0.5 -translate-y-0.5" : "text-ink-700"}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <svg aria-hidden="true" className="w-3.5 h-3.5 text-ink-700 transition-all group-hover:text-amber-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M7 17 17 7M7 7h10v10" />
         </svg>
       </div>
@@ -84,6 +72,8 @@ function FilterButton({
 }) {
   return (
     <button
+      type="button"
+      aria-pressed={active}
       onClick={onClick}
       className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all ${
         active
@@ -141,17 +131,21 @@ export function Skills() {
           {/* Search input */}
           <div className="flex items-center gap-2 flex-1 max-w-xs">
             <span className="font-mono text-sm text-sage-400">/</span>
+            <label className="sr-only" htmlFor="skill-search">搜索技能</label>
             <input
-              type="text"
+              id="skill-search"
+              type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="search skills..."
-              className="flex-1 bg-transparent text-sm font-mono text-ink-200 placeholder-ink-600 focus:outline-none"
+              placeholder="搜索技能…"
+              className="flex-1 bg-transparent text-sm font-mono text-ink-200 placeholder-ink-500 focus:outline-none"
             />
             {search && (
               <button
+                type="button"
+                aria-label="清除搜索"
                 onClick={() => setSearch("")}
-                className="font-mono text-xs text-ink-600 hover:text-amber-400"
+                className="font-mono text-xs text-ink-500 hover:text-amber-400"
               >
                 ✕
               </button>
@@ -180,15 +174,15 @@ export function Skills() {
 
           {/* Count */}
           <span className="font-mono text-xs text-ink-600 ml-auto">
-            [{String(filtered.length).padStart(2, "0")} matches]
+            [{String(filtered.length).padStart(2, "0")} 个结果]
           </span>
         </div>
 
         {/* Skills — CSS columns masonry (not equal grid) */}
         {filtered.length === 0 ? (
           <div className="py-20 text-center">
-            <p className="font-mono text-sm text-ink-600">// no matches found</p>
-            <p className="text-xs text-ink-700 mt-2">try a different filter or search term</p>
+            <p className="font-mono text-sm text-ink-600">// 没有找到匹配的技能</p>
+            <p className="text-xs text-ink-700 mt-2">换个筛选条件，或换个搜索词</p>
           </div>
         ) : (
           <div className="space-y-12">
@@ -200,7 +194,7 @@ export function Skills() {
                     Engineering
                   </span>
                   <span className="text-ink-700">—</span>
-                  <span className="text-xs text-ink-600">我每天用于代码工作的技能</span>
+                  <span className="text-xs text-ink-500">我每天用于代码工作的技能</span>
                 </div>
                 <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-3">
                   {engineeringSkills.map((skill) => (
@@ -218,7 +212,7 @@ export function Skills() {
                     Productivity
                   </span>
                   <span className="text-ink-700">—</span>
-                  <span className="text-xs text-ink-600">通用的流程工具，与代码无关</span>
+                  <span className="text-xs text-ink-500">通用的流程工具，与代码无关</span>
                 </div>
                 <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-3">
                   {productivitySkills.map((skill) => (

@@ -20,11 +20,12 @@ export function Footer() {
   return (
     <footer className="relative border-t border-ink-800 bg-ink-950">
       {/* Kinetic marquee — brand values scrolling */}
-      <div className="overflow-hidden py-12 border-b border-ink-800/60">
+      <div className="group/marquee overflow-hidden py-12 border-b border-ink-800/60">
         <div className="flex animate-marquee whitespace-nowrap">
           {[...marqueeItems, ...marqueeItems].map((item, i) => (
             <span
               key={i}
+              aria-hidden={i >= marqueeItems.length}
               className="mx-6 text-3xl sm:text-5xl font-bold tracking-tighter text-ink-800"
             >
               {item}

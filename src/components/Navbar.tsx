@@ -14,7 +14,7 @@ export function Navbar() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20)
-    window.addEventListener("scroll", onScroll)
+    window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
@@ -74,7 +74,7 @@ export function Navbar() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono text-ink-500 hover:text-amber-400 transition-colors"
           >
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg aria-hidden="true" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.66 1.05-.82 1.65S8.93 17.41 9 18v4" />
             </svg>
             <span className="hidden sm:inline">github</span>
@@ -87,11 +87,14 @@ export function Navbar() {
           </a>
           {/* Mobile menu toggle */}
           <button
+            type="button"
             className="md:hidden p-1.5 rounded-lg text-ink-400 hover:bg-ink-800/50"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="菜单"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav"
           >
-            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg aria-hidden="true" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               {mobileOpen ? (
                 <path d="M18 6 6 18M6 6l12 12" strokeLinecap="round" />
               ) : (
@@ -104,7 +107,7 @@ export function Navbar() {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="md:hidden glass border-t border-ink-800/60">
+        <div id="mobile-nav" className="md:hidden glass border-t border-ink-800/60">
           <div className="px-6 py-3 flex flex-col gap-1">
             {navItems.map((item) => (
               <a

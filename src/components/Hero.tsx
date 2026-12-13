@@ -9,7 +9,8 @@ function useScramble(text: string, trigger: boolean) {
   const iterRef = useRef(0)
 
   useEffect(() => {
-    if (!trigger) {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (!trigger || reduceMotion) {
       setDisplay(text)
       return
     }
@@ -55,11 +56,17 @@ function MagneticLink({
 
   const handleMove = (e: React.MouseEvent) => {
     const el = ref.current
-    if (!el) return
-    const rect = el.getBoundingClientRect()
-    const dx = e.clientX - (rect.left + rect.width / 2)
-    const dy = e.clientY - (rect.top + rect.height / 2)
-    el.style.transform = `translate(${dx * 0.25}px, ${dy * 0.25}px)`
+    if (!el || el.dataset.mag)
+      return
+    el.dataset.mag = "1"
+    const { clientX, clientY } = e
+    requestAnimationFrame(() => {
+      delete el.dataset.mag
+      const rect = el.getBoundingClientRect()
+      const dx = clientX - (rect.left + rect.width / 2)
+      const dy = clientY - (rect.top + rect.height / 2)
+      el.style.transform = `translate(${dx * 0.25}px, ${dy * 0.25}px)`
+    })
   }
 
   const handleLeave = () => {
@@ -156,7 +163,7 @@ export function Hero() {
                 className="group inline-flex items-center gap-3 px-7 py-4 rounded-xl text-sm font-semibold text-ink-950 bg-amber-500 hover:bg-amber-400 shadow-diffuse"
               >
                 <span>30 秒安装</span>
-                <svg className="w-4 h-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg aria-hidden="true" className="w-4 h-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </MagneticLink>
@@ -167,7 +174,7 @@ export function Hero() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-7 py-4 rounded-xl text-sm font-medium text-ink-300 glass hover:text-ink-100"
               >
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg aria-hidden="true" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.66 1.05-.82 1.65S8.93 17.41 9 18v4" />
                 </svg>
                 查看仓库

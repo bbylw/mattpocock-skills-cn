@@ -51,6 +51,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -146,21 +147,11 @@
     background-size: 72px 72px;
   }
 
-  /* Grain overlay */
-  .bg-grain {
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
   /* Radial mesh — atmospheric glow */
   .bg-mesh-amber {
     background:
       radial-gradient(ellipse 600px 400px at 30% 20%, rgba(217, 119, 87, 0.07), transparent 60%),
       radial-gradient(ellipse 500px 300px at 70% 80%, rgba(106, 155, 204, 0.04), transparent 60%);
-  }
-
-  /* Accent text — solid color, not gradient */
-  .text-accent {
-    color: var(--color-amber-500);
   }
 
   /* ── Scroll-driven animations (CSS, zero JS) ── */
@@ -206,15 +197,6 @@
     }
   }
 
-  /* Float — perpetual micro-motion */
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-8px); }
-  }
-  .animate-float {
-    animation: float 5s ease-in-out infinite;
-  }
-
   /* Blinking cursor for terminal */
   @keyframes blink {
     0%, 49% { opacity: 1; }
@@ -232,6 +214,10 @@
   .animate-marquee {
     animation: marquee 30s linear infinite;
   }
+  .group\/marquee:hover .animate-marquee,
+  .group\/marquee:focus-within .animate-marquee {
+    animation-play-state: paused;
+  }
 
   /* Pulse dot — live indicator */
   @keyframes pulse-dot {
@@ -240,26 +226,6 @@
   }
   .animate-pulse-dot {
     animation: pulse-dot 2s ease-in-out infinite;
-  }
-
-  /* Shimmer skeleton */
-  @keyframes shimmer {
-    from { background-position: 200% 0; }
-    to { background-position: -200% 0; }
-  }
-
-  /* SVG draw on scroll */
-  @supports (animation-timeline: scroll()) {
-    .svg-draw path {
-      stroke-dasharray: 1;
-      stroke-dashoffset: 1;
-      animation: draw linear both;
-      animation-timeline: scroll();
-      animation-range: entry 0% cover 50%;
-    }
-    @keyframes draw {
-      to { stroke-dashoffset: 0; }
-    }
   }
 }
 
@@ -291,12 +257,4 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-ink-600);
-}
-
-/* ── Line clamp ── */
-.line-clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }

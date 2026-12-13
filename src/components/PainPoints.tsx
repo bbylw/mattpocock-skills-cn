@@ -1,4 +1,5 @@
 import { painPoints } from "../data/skills"
+import { spotlightOnMove } from "../lib/spotlight"
 
 const accents = [
   { text: "text-amber-500", bg: "bg-amber-500/10", border: "border-amber-500/20", bar: "bg-amber-500" },
@@ -19,12 +20,8 @@ function PainPointCard({ point, idx }: { point: typeof painPoints[0]; idx: numbe
       }}
     >
       <div
-        className="spotlight-border rounded-2xl border border-ink-800 bg-ink-900/80 backdrop-blur shadow-diffuse transition-colors hover:bg-ink-850 overflow-hidden"
-        onMouseMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect()
-          e.currentTarget.style.setProperty("--spot-x", `${e.clientX - rect.left}px`)
-          e.currentTarget.style.setProperty("--spot-y", `${e.clientY - rect.top}px`)
-        }}
+        className="spotlight-border rounded-2xl border border-ink-800 bg-ink-900/80 shadow-diffuse transition-colors hover:bg-ink-850 overflow-hidden"
+        onMouseMove={spotlightOnMove}
       >
         {/* Left accent bar — grows on hover */}
         <div
@@ -55,7 +52,7 @@ function PainPointCard({ point, idx }: { point: typeof painPoints[0]; idx: numbe
                 <p className="text-sm text-ink-300 italic leading-relaxed mb-2">
                   "{point.quote}"
                 </p>
-                <cite className="text-xs text-ink-600 not-italic font-mono">
+                <cite className="text-xs text-ink-500 not-italic font-mono">
                   — {point.quoteSource}
                 </cite>
               </blockquote>
